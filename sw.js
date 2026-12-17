@@ -2,4 +2,4 @@ const OFF='<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="w
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 /* 저장해 두지 않고 늘 새로 받는다. 그래서 업데이트가 바로 보인다 */
-self.addEventListener('fetch',e=>{if(e.request.mode==='navigate')e.respondWith(fetch(e.request).catch(()=>new Response(OFF,{headers:{'content-type':'text/html; charset=utf-8'}})))});
+self.addEventListener('fetch',e=>{if(e.request.mode==='navigate')e.respondWith(fetch(new Request(e.request.url,{cache:'no-store',credentials:'same-origin'})).catch(()=>new Response(OFF,{headers:{'content-type':'text/html; charset=utf-8'}})))});
