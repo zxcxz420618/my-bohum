@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>내 보험</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#120d0b">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#0c0908;--stage:#231916;--on:#fff;--card:#fff;--ink:#0c0908;--sub:#5c4636;--line:#d9cfc0;--soft:#f7f3ec;--gold:#d7bc97;--gold2:#b8975f;--brown:#5a3d28;--red:#a3261c;--serif:"Noto Serif KR","Nanum Myeongjo",Batang,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:3px;background:var(--soft);color:var(--ink);padding:8px 14px;font-weight:500}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+input,select{min-height:44px;border:1px solid #bfb09b;border-radius:3px;background:var(--card);padding:6px 10px;width:100%;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{padding:24px 16px 40px}
+.phone{width:100%;max-width:430px;margin:auto;background:var(--card);border-radius:34px;border:8px solid #3b2a20;height:780px;display:flex;flex-direction:column;overflow:hidden}
+@media(max-width:520px){html,body{height:100%}body{display:flex;flex-direction:column}main{flex:1;min-height:0;padding:0;display:flex}.phone{height:auto;max-width:none;margin:0;border:0;border-radius:0}}
+.scr{flex:1;overflow-y:auto;padding:22px 20px;font-size:20px;line-height:1.5}
+.scr h2{font:600 28px/1.35 var(--serif)}.hero{background:linear-gradient(160deg,#35261e,#120d0b 70%);margin:-22px -20px 0;padding:30px 20px 28px;border-bottom:3px solid var(--gold2)}.hero h2{color:var(--gold);font-size:30px}.scr .hero .s{color:#fff}.scr .s{color:var(--sub);font-size:19px}
+.big{display:flex;align-items:center;gap:16px;width:100%;min-height:104px;border-radius:3px;margin-top:16px;padding:14px 20px;text-align:left;font-size:25px;font-weight:700;line-height:1.25}
+.big small{display:block;font-size:18px;font-weight:400}.big svg{width:46px;height:46px;flex:none}
+.y{background:var(--gold);border-color:var(--gold2);color:#0c0908}.b{background:#120d0b;border-color:#120d0b;color:var(--gold)}.big.b small{color:#fff}.w{background:#fff;border:1.5px solid var(--brown)}.w svg{color:var(--brown)}.w small{color:var(--sub)}
+.opt{display:block;width:100%;min-height:66px;margin-top:10px;font-size:22px;text-align:left;border:1.5px solid #c9b79f;background:#fff}
+.go{display:block;width:100%;min-height:64px;margin-top:16px;font-size:22px;font-weight:700;border-radius:3px}.go:disabled{opacity:.45;cursor:not-allowed}
+.back{display:block;min-height:56px;background:none;padding:0 16px 0 0;margin-top:-12px;font-size:20px;color:var(--brown);border:0;text-decoration:underline;text-underline-offset:5px}
+.doc{display:flex;gap:14px;min-height:64px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center;cursor:pointer}.doc small{display:block;font-size:18px;line-height:1.4;color:var(--sub)}.doc input{width:36px;height:36px;min-height:36px;flex:none;accent-color:#5a3d28}
+.say{background:var(--soft);border-top:2px solid var(--gold2);padding:14px 16px;margin-top:14px}
+.amt{padding:14px 0;border-bottom:1px solid var(--line)}.amt b{display:block;font-size:30px;line-height:1.25;color:var(--brown)}
+canvas,.pic{display:block;max-width:100%;max-height:52vh;margin:12px auto 0;border:2px solid var(--brown);background:#fff}canvas{touch-action:none}canvas.tall,.pic.tall{width:64%;max-height:none}.warn{border:3px solid var(--red);padding:16px;margin-top:14px}.warn b{display:block;font-size:24px;line-height:1.35;color:var(--red)}.eg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--soft);padding:12px 14px;margin-top:10px;font-weight:700}.eg i{display:inline-block;width:5.2em;height:1.25em;background:#000;vertical-align:-.25em}.th{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.th img{width:100%;height:150px;object-fit:cover;object-position:top;border:1px solid var(--brown);display:block}.th button{width:100%;min-height:56px;font-size:19px;margin-top:4px}
+.how{margin-top:8px}.how div{display:flex;gap:14px;align-items:center;min-height:56px;border-bottom:1px solid var(--line)}.how i{flex:none;width:38px;height:38px;border-radius:50%;background:#120d0b;color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center}
+.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1;font-size:20px;min-height:60px}
+.callbar{border:0;display:flex;align-items:center;justify-content:center;gap:10px;min-height:68px;flex:none;font-size:22px;font-weight:800;border-radius:0;width:100%;color:#0c0908;text-decoration:none;line-height:1.2;padding:8px}.callbar svg{width:30px;flex:none}.callbar small{display:block;font-size:18px;font-weight:500}a.go{display:flex;align-items:center;justify-content:center;text-decoration:none}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#231916;color:#fff;border:1px solid var(--gold2);border-radius:3px;padding:10px 16px;display:none;gap:12px;align-items:center;width:max-content;max-width:92vw;z-index:9;font-size:19px}#toast button{background:var(--gold);color:#0c0908}
+</style></head><body>
+<main>
+<section class="phone" aria-label="내 보험"><div class="scr" id="scr" tabindex="-1"></div>
+<a class="callbar y" id="callbar" href="tel:01025985789"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 3h4l2 5-3 2a13 13 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><span>김태윤에게 전화<small>010-2598-5789</small></span></a></section>
+</main>
+<div id="toast" role="status"><span></span><button id="undo">되돌리기</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>{const d=new Date();return d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'.'};
+const K={
+ visit:['병원이나 약국에 다녀왔어요',['진료비 영수증|낸 돈이 적힌 종이','진료비 세부내역서|병원비가 하나하나 자세히 적힌 종이','처방전이나 진료확인서|병 이름 번호(병명 코드)가 적힌 것'],'보험 청구할 거예요. 영수증하고 세부내역서, 병명 코드가 적힌 진료확인서 주세요.'],
+ stay:['입원했어요',['진료비 영수증|낸 돈이 적힌 종이','진료비 세부내역서|병원비가 하나하나 자세히 적힌 종이','입퇴원확인서|언제 입원하고 퇴원했는지 적힌 종이','진단서|의사가 병 이름을 적어 준 종이'],'보험 청구할 거예요. 영수증, 세부내역서, 입퇴원확인서, 진단서 주세요.'],
+ op:['수술이나 시술을 받았어요',['진료비 영수증|낸 돈이 적힌 종이','진료비 세부내역서|병원비가 하나하나 자세히 적힌 종이','수술확인서|무슨 수술을 받았는지 적힌 종이','진단서|의사가 병 이름을 적어 준 종이','조직검사 결과지|용종(혹)을 떼셨을 때만 필요해요'],'보험 청구할 거예요. 영수증, 세부내역서, 수술확인서, 진단서 주세요. 조직검사를 했으면 결과지도 주세요.'],
+ hurt:['다쳤어요',['진료비 영수증|낸 돈이 적힌 종이','진료비 세부내역서|병원비가 하나하나 자세히 적힌 종이','진단서|의사가 병 이름을 적어 준 종이','초진기록지|처음 진료 때 어떻게 다쳤는지 적은 종이','엑스레이 같은 검사 결과|뼈를 다치셨을 때만 필요해요'],'보험 청구할 거예요. 영수증, 세부내역서, 진단서, 초진기록지 주세요.'],
+ tooth:['이가 깨졌어요',['치과 진단서|병 이름 번호(병명 코드)가 적힌 것','초진기록지|처음 진료 때 어떻게 다쳤는지 적은 종이','진료비 영수증|낸 돈이 적힌 종이','진료비 세부내역서|병원비가 하나하나 자세히 적힌 종이'],'보험 청구할 거예요. 진단서, 초진기록지, 영수증, 세부내역서 주세요.'],
+ ill:['큰 병을 진단받았어요',['진단서|의사가 병 이름을 적어 준 종이','검사 결과지|조직검사나 CT, MRI 결과가 적힌 종이','진료비 영수증|낸 돈이 적힌 종이'],'보험 청구할 거예요. 진단서하고 검사 결과지 주세요.']};
+const SH={visit:'통원',stay:'입원',op:'수술',hurt:'다침',tooth:'치아 파절',ill:'진단비'},KEY='mybohum.v2';
+let S={p:'home',kind:null,got:{},name:'',cov:[],covDate:'',L:null,sent:[]};
+let lockd=null,stop=false,boxes=[],src=null,pg=[],und=null,tm;
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({name:S.name,cov:S.cov,covDate:S.covDate,L:S.L,sent:S.sent.slice(-20)}))}catch{}};
+const okCov=d=>d&&typeof d.n=='string'&&Array.isArray(d.c)&&d.c.every(x=>Array.isArray(x)&&x.length==2);
+const b64u=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+/* 링크 주소 끝(#아이디.열쇠)은 서버로 가지 않는다. 보장 파일은 이 열쇠와 휴대폰 뒤 4자리로만 풀린다. */
+const mine=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));if(o)for(const k of['name','cov','covDate','L','sent'])if(k in o)S[k]=o[k]}catch{}const m=location.hash.match(/^#([\w-]{8,40})\.([\w-]{20,80})$/);lockd=m&&!(S.L&&S.L.i==m[1]&&S.L.k==m[2])?{i:m[1],k:m[2]}:null;if(!S.L&&!m)S.name=S.name||''};
+const derive=async(pin,k)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64u(k),iterations:300000},await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
+const pull=async l=>{let r;try{r=await fetch(new URL('d/'+l.i+'.json?t='+Date.now(),location.href.split('#')[0]),{cache:'no-store'})}catch{throw 'net'}if(!r.ok)throw r.status;const f=await r.json(),d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u(f.i)},await derive(l.p,l.k),b64u(f.c))));if(!okCov(d))throw 'bad';return d};
+const put=d=>{if(S.name&&S.name!=d.n)S.sent=[];S.name=d.n;S.cov=d.c;S.covDate=String(d.d||'')};
+let busy=false;
+const fresh=async()=>{if(!S.L||lockd||busy)return;busy=true;try{put(await pull(S.L));keep();if(['home','cov'].includes(S.p)){const y=$('scr').scrollTop;draw();$('scr').scrollTop=y}}catch(e){if(e!=='net'&&typeof e!='number'){lockd={i:S.L.i,k:S.L.k};S.L=null;draw()}}busy=false};
+const toast=(m,u)=>{und=u||null;$('toast').firstElementChild.textContent=m;$('undo').style.display=u?'':'none';$('toast').style.display='flex';clearTimeout(tm);tm=setTimeout(()=>$('toast').style.display='none',6000)};
+const ic={cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.8"/></svg>',sh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></svg>'};
+const inKakao=/KAKAOTALK/i.test(navigator.userAgent),out=()=>'kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+const wait=()=>pg.length?`<button class="go y" data-p="send">찍어 둔 사진 ${pg.length}장 보내기</button>`:'';
+const P={
+pin(){return inKakao?`<h2>인터넷 앱에서<br>열어 주세요</h2><p class="s" style="margin-top:8px">카톡 안에서는 사진을 보낼 수 없어요.</p><a class="go b" href="${out()}">인터넷 앱으로 열기</a>`:`<h2>휴대폰 번호<br>뒤 4자리를 눌러 주세요</h2><p class="s" style="margin-top:8px">본인 확인이에요. 처음 한 번만 하면 돼요.</p><input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="휴대폰 번호 뒤 4자리" style="font-size:34px;min-height:72px;text-align:center;letter-spacing:.3em;margin-top:16px"><button class="go b" data-a="pin">열기</button><button class="go" data-a="nopin">보장은 안 보고 서류만 보내기</button>`},
+home(){const l=S.sent.at(-1);return `<div class="hero"><p class="s">내 보험</p><h2>${S.name?esc(S.name)+' 님,<br>':'안녕하세요,<br>'}무엇을 도와드릴까요?</h2><p class="s" style="margin-top:10px">담당자 김태윤<br>청구를 도와드리는 비용은 없어요</p></div>${wait()}
+<button class="big b" data-p="kind">${ic.cam}<span>청구 서류 보내기<small>필요한 서류부터 알려 드려요</small></span></button>
+<button class="big w" data-p="cov">${ic.sh}<span>내 보장 보기<small>담보 이름과 금액</small></span></button>
+${l&&K[l.k]?`<div class="say"><p class="s">마지막으로 보내신 것</p><b>${esc(K[l.k][0])}</b><p class="s">${esc(l.at)} · 사진 ${+l.n}장</p></div>`:''}${inKakao?`<div class="warn"><b>카톡 안에서는 사진을 보낼 수 없어요</b><a class="go b" href="${out()}">인터넷 앱으로 열기</a></div>`:''}`},
+kind(){return `<button class="back" data-p="home">처음으로</button><h2>어떤 일이 있으셨어요?</h2>`+Object.entries(K).map(([k,v])=>`<button class="opt" data-k="${k}">${v[0]}</button>`).join('')},
+docs(){const v=K[S.kind];return `<button class="back" data-p="kind">뒤로</button><h2>이 서류가 필요해요</h2><p class="s">가지고 계신 것을 눌러 주세요. 빠진 것이 있어도 괜찮아요. 담당자가 알려 드려요.</p>`+v[1].map((d,i)=>`<label class="doc"><input type="checkbox" id="d${i}" data-d="${i}" ${S.got[i]?'checked':''}><span>${d.split('|')[0]}<small>${d.split('|')[1]||''}</small></span></label>`).join('')+`<div class="say"><p class="s">병원 창구에 이 화면을 보여 주세요</p><b>"${v[2]}"</b></div><button class="go b" data-p="photo">사진 찍으러 가기</button>${wait()}<p class="s" style="margin-top:12px">보험사마다 더 필요한 서류가 있을 수 있어요. 청구서, 신분증, 통장 사본은 여기로 보내지 마세요. 담당자가 따로 안내해 드려요.</p>${S.kind=='visit'?'<p class="s" style="margin-top:10px"><b>실손24</b>는 병원 서류를 떼지 않고 실손보험을 청구하는 무료 앱이에요. 연결된 병원만 돼요. 궁금하면 담당자에게 물어보세요.</p>':''}`},
+photo(){return `<button class="back" data-p="docs">뒤로</button><h2>서류를 찍어 주세요</h2><p class="s">밝은 곳에서 종이가 다 나오게 찍어 주세요.</p><label class="go b" for="file" style="display:flex;align-items:center;justify-content:center;cursor:pointer">사진 찍기 또는 고르기</label><input type="file" id="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0">${wait()}`},
+look(){return `<button class="back" data-p="photo">뒤로</button><h2>글자가 잘 보이나요?</h2><img class="pic ${src.tall}" src="${src.img.src}" alt="방금 찍은 서류"><button class="go b" data-p="mask">네, 잘 보여요</button><button class="go" data-p="photo">흐려요. 다시 찍을게요</button>`},
+mask(){return `<button class="back" data-p="look">뒤로</button><h2>주민번호 뒷자리를<br>가려 주세요</h2><p class="s">아래 사진에서 번호 위를 손가락으로 문지르면 까맣게 가려져요.</p><div class="eg"><span>600101-2000000</span><span>→</span><span>600101-<i role="img" aria-label="까맣게 가린 모습"></i></span></div>${src.tall?'<p class="s" style="margin-top:10px">긴 종이예요. 사진 옆 빈 곳을 밀면 아래로 내려가요.</p>':''}<canvas id="cv" class="${src.tall}" aria-label="찍은 서류. 문질러서 번호를 가립니다"></canvas><button class="go b" data-a="masked">다 가렸어요</button><div class="row"><button data-a="unmask">방금 것 지우기</button><button data-p="none">번호가 없어요</button></div>`},
+none(){return `<button class="back" data-p="mask">뒤로</button><h2>한 번 더 봐 주세요</h2><div class="warn"><b>주민번호가 정말 없나요?</b><p style="margin-top:8px">번호가 보이는 채로 보내면 위험해요. 종이 위쪽과 이름 옆을 봐 주세요.</p></div><img class="pic ${src.tall}" src="${src.img.src}" alt="찍은 서류"><button class="go b" data-p="mask">번호를 가릴게요</button><button class="go" data-a="clean">네, 번호가 없어요</button>`},
+check(){return `<button class="back" data-p="mask">뒤로</button><h2>번호가 까맣게<br>가려졌나요?</h2><p class="s">담당자에게는 이 모습 그대로 가요.</p><img class="pic ${src.tall}" src="${src.out}" alt="번호를 가린 서류"><button class="go b" data-a="add">네, 잘 가려졌어요</button><button class="go" data-p="mask">다시 가릴게요</button>`},
+send(){return `<button class="back" data-p="docs">필요한 서류 다시 보기</button><h2>사진 ${pg.length}장을<br>카톡으로 보낼까요?</h2><p class="s">${esc(K[S.kind][0])}</p><div class="th">${pg.map((x,i)=>`<div><img src="${x}" alt="${i+1}번째 서류"><button data-rm="${i}">${i+1}번 빼기</button></div>`).join('')}</div><button class="go" data-p="photo">한 장 더 찍기</button><label class="doc" style="margin-top:12px"><input type="checkbox" id="agree"><span>서류에 적힌 건강 정보를 담당자 김태윤에게 카톡으로 보내고, 청구를 돕기 위해 보는 것에 동의해요</span></label>${stop?'<div class="warn"><b>아직 안 보냈어요</b><p>사진은 그대로 있어요. 다시 눌러 주세요.</p></div>':''}<h3 style="font-size:23px;margin-top:20px">꼭 "김태윤"에게 보내 주세요</h3><div class="how"><div><i>1</i><span>아래 <b>카톡으로 보내기</b>를 눌러요</span></div><div><i>2</i><span>노란 <b>카카오톡</b> 그림을 눌러요</span></div><div><i>3</i><span><b>김태윤</b>을 골라 보내요</span></div></div><button class="go y" id="sendb" data-a="send">카톡으로 보내기</button>`},
+fail(){return `<div class="warn"><b>바로 보내기가 안 되는 휴대폰이에요</b><p style="margin-top:8px">아래 순서대로 하시면 돼요.</p></div><div class="how"><div><i>1</i><span>아래 <b>사진 저장하기</b>를 눌러요</span></div><div><i>2</i><span>카톡에서 <b>김태윤</b>을 열어요</span></div><div><i>3</i><span><b>+ 버튼 → 앨범</b>에서 사진을 골라 보내요</span></div></div><button class="go b" data-a="save">사진 저장하기</button><button class="go" data-a="yes">카톡으로 보냈어요</button><p style="margin-top:18px">어려우시면 아래 전화 버튼을 눌러 주세요.</p>`},
+sure(){return `<h2>카톡에서 김태윤에게<br>보내셨나요?</h2><button class="go b" data-a="yes">네, 보냈어요</button><button class="go" data-a="send2">아직이에요. 다시 보내기</button><p style="margin-top:18px">찍은 사진은 "네"를 누를 때까지 그대로 있어요.</p>`},
+done(){return `<h2>잘하셨어요</h2><p style="margin-top:10px">담당자가 카톡을 보고, 빠진 서류가 있으면 연락드릴게요.</p><p class="s" style="margin-top:14px">청구를 도와드리는 비용은 없어요. 보험금이 나오는지와 금액은 보험사가 정해요.</p><button class="go b" data-p="home">처음으로</button>`},
+cov(){return `<button class="back" data-p="home">처음으로</button><h2>내 보장</h2>${S.cov.length?'':'<p style="margin-top:10px">아직 적힌 내용이 없어요. 담당자에게 "내 보장 보내 주세요"라고 말씀해 주세요.</p>'}${!S.cov.length?'':`<p class="s"><b>담당자가 고친 날짜 ${esc(S.covDate)}</b></p><p class="s">담당자가 간단히 적은 내용이에요. 실제로 받는 돈은 약관과 심사에 따라 달라요.</p>`}`+S.cov.map(c=>`<div class="amt">${esc(c[0]||'이름 없음')}<b>${esc(c[1]||'확인 중')}</b></div>`).join('')+`<a class="go b" href="tel:01025985789">담당자에게 물어보기</a>`}
+};
+const load=(url)=>new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=no;m.src=url});
+const take=async u=>{const m=await load(u),w=Math.max(700,Math.min(1600,m.width)),c=document.createElement('canvas');c.width=w;c.height=Math.round(w*m.height/m.width);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);src={tall:c.height/c.width>1.9?'tall':'',base:c,img:{src:c.toDataURL('image/jpeg',.88)}};boxes=[]};
+const paint=()=>{const c=$('cv');if(!c||!src)return;const w=src.base.width,h=src.base.height;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.drawImage(src.base,0,0);g.strokeStyle='#000';g.lineWidth=w*.055;g.lineCap='round';g.lineJoin='round';for(const b of boxes){g.beginPath();g.moveTo(b[0][0]*w,b[0][1]*h);for(const q of b)g.lineTo(q[0]*w,q[1]*h);g.stroke()}};
+const long=()=>boxes.some(b=>{const x=b.map(q=>q[0]);return Math.max(...x)-Math.min(...x)>.05});
+const label=c=>{const w=c.width,h=Math.round(w*.06),o=document.createElement('canvas');o.width=w;o.height=c.height+h;const g=o.getContext('2d');g.fillStyle='#120d0b';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='700 '+Math.round(h*.5)+'px "Noto Sans KR",sans-serif';g.textBaseline='middle';g.fillText(['내 보험',S.name,SH[S.kind],today()].filter(Boolean).join('  ·  '),h*.4,h/2,w-h*.8);g.drawImage(c,0,h);return o.toDataURL('image/jpeg',.85)};
+const files=()=>pg.map((u,i)=>new File([Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0))],`document_${i+1}.jpg`,{type:'image/jpeg'}));
+const words=()=>`[내 보험] ${S.name||'이름 없음'} / ${SH[S.kind]} / ${K[S.kind][1].filter((_,i)=>S.got[i]).map(x=>x.split('|')[0]).join(', ')||'표시 없음'} / 사진 ${pg.length}장`;
+const post=async()=>{stop=false;const f=files();if(!navigator.canShare?.({files:f}))return go('fail');try{await navigator.share({files:f,text:words()});go('sure')}catch(e){if(e.name=='AbortError'){const y=$('scr').scrollTop;stop=true;S.p='send';draw();$('agree').checked=true;$('scr').scrollTop=y}else go('fail')}};
+const go=p=>{$('toast').style.display='none';S.p=p;draw();history.pushState({p:S.p},'');$('scr').scrollTop=0};
+const draw=()=>{if(lockd)S.p='pin';else if(S.p=='pin')S.p='home';if(['look','mask','none','check'].includes(S.p)&&!src||['send','fail','sure'].includes(S.p)&&!pg.length)S.p=S.kind?'photo':'home';if(S.p=='docs'&&!S.kind)S.p='kind';$('scr').innerHTML=P[S.p]();if(S.p=='mask')paint();keep()};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id=='undo'){und?.();$('toast').style.display='none';return}
+ if(d.k){S.kind=d.k;S.got={};return go('docs')}
+ if(d.p)return go(d.p);
+ if(d.rm){const i=+d.rm,x=pg[i];pg.splice(i,1);go(pg.length?'send':'photo');return toast('사진을 뺐어요.',()=>{pg.splice(i,0,x);go('send')})}
+ if(d.a=='unmask'){boxes.pop();return paint()}
+ if(d.a=='masked'){if(!long())return toast('번호 위를 옆으로 길게 문질러 주세요.');src.out=label($('cv'));return go('check')}
+ if(d.a=='clean'||d.a=='add'){pg.push(d.a=='clean'?label(src.base):src.out);src=null;boxes=[];return go('send')}
+ if(d.a=='send')return $('agree').checked?post():toast('동의 네모 칸을 먼저 눌러 주세요.');
+ if(d.a=='nopin'){lockd=null;return go('home')}
+ if(d.a=='pin'){const v=$('pin').value.trim();if(!/^\d{4}$/.test(v))return toast('숫자 4개를 눌러 주세요.');b.disabled=true;b.textContent='여는 중이에요';try{const l={i:lockd.i,k:lockd.k,p:v};put(await pull(l));S.L=l;lockd=null;go('home')}catch(e){b.disabled=false;b.textContent='열기';$('pin').value='';toast(e=='net'?'인터넷이 연결되지 않았어요. 잠시 뒤 다시 눌러 주세요.':typeof e=='number'?'아직 준비 중이에요. 1~2분 뒤 다시 눌러 주시고, 안 되면 담당자에게 전화 주세요.':'번호가 맞지 않아요. 안 되면 담당자에게 전화 주세요.')}return}
+ if(d.a=='send2')return post();
+ if(d.a=='save'){pg.forEach((u,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=u;a.download='서류'+(i+1)+'.jpg';a.click()},i*400));return toast('사진을 저장했어요. 카톡에서 보내 주세요.')}
+ if(d.a=='yes'){stop=false;const n=new Date();S.sent.push({k:S.kind,at:(n.getMonth()+1)+'. '+n.getDate()+'.',n:pg.length});pg=[];src=null;boxes=[];return go('done')}
+});
+document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.d)S.got[t.dataset.d]=t.checked;
+ if(t.id=='file'&&t.files[0]){const u=URL.createObjectURL(t.files[0]);try{await take(u);go('look')}catch{toast('사진을 열지 못했어요. 다른 사진으로 해 주세요.')}}keep()});
+let cur=null;const pt=(e,c)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+document.addEventListener('pointerdown',e=>{if(e.target.id=='cv'){cur=[pt(e,e.target)];boxes.push(cur);e.target.setPointerCapture(e.pointerId);paint()}});
+document.addEventListener('pointermove',e=>{if(cur&&e.target.id=='cv'){cur.push(pt(e,e.target));paint()}});
+for(const n of['pointerup','pointercancel'])document.addEventListener(n,()=>cur=null);
+addEventListener('hashchange',()=>{mine();go('home');fresh()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
+addEventListener('popstate',e=>{if(!lockd){S.p=P[e.state?.p]?e.state.p:'home';draw();$('scr').scrollTop=0}});
+mine();
+if(inKakao)addEventListener('load',()=>setTimeout(()=>location.href=out(),600));
+draw();fresh();
+}
+</script></body></html>
