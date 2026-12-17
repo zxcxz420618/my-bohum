@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#120d0b">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="../icons/a-192.png"><link rel="apple-touch-icon" href="../icons/a-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="보험 관리자">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
 <style>
 :root{color-scheme:light;--bg:#0c0908;--stage:#231916;--ink:#0c0908;--sub:#5c4636;--line:#d9cfc0;--soft:#f7f3ec;--gold:#d7bc97;--gold2:#b8975f;--brown:#5a3d28;--red:#a3261c;--serif:"Noto Serif KR","Nanum Myeongjo",Batang,serif}
@@ -49,7 +50,7 @@ const when=n=>n==0?'오늘':n==1?'내일':n>0?n+'일 뒤':-n+'일 지남';
 const K={visit:['통원',['진료비 영수증','진료비 세부내역서','처방전이나 진료확인서']],stay:['입원',['진료비 영수증','진료비 세부내역서','입퇴원확인서','진단서']],op:['수술',['진료비 영수증','진료비 세부내역서','수술확인서','진단서','조직검사 결과지 (용종이면)']],hurt:['다침',['진료비 영수증','진료비 세부내역서','진단서','초진기록지','엑스레이 같은 검사 결과 (골절이면)']],tooth:['치아 파절',['치과 진단서','초진기록지','진료비 영수증','진료비 세부내역서']],ill:['진단비',['진단서','검사 결과지','진료비 영수증']]};
 const ST=['받았어요','확인하고 있어요','보험사에 냈어요','결과가 나왔어요'],T=[['today','오늘'],['claim','청구'],['cal','일정'],['cust','고객'],['say','문구']];
 let S={t:'today',cid:null,uid:null,f:'all',q:'',so:'n',seq:20,cust:[],cl:[],gh:{o:'',r:'',t:''}};
-const KEY='bohumadmin.v1';
+const KEY='bohumadmin.v1',TEST=false;
 if(/\.github\.io$/i.test(location.hostname)){S.gh.o=location.hostname.split('.')[0];S.gh.r=location.pathname.split('/')[1]||location.hostname}
 let und=null,tm,ck=null,salt=null,q=Promise.resolve();
 const e64=u=>{let r='';for(const x of u)r+=String.fromCharCode(x);return btoa(r)},d64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
@@ -82,6 +83,7 @@ const push=async u=>{if(!u.lk||!S.cust.includes(u))return;if(!ready())return mar
 const sched=(u,ms=2500)=>{if(!u?.lk)return;mark(u,'고친 내용을 곧 고객 앱에 반영합니다…');clearTimeout(stt[u.id]);stt[u.id]=setTimeout(()=>{sq[u.id]=(sq[u.id]||Promise.resolve()).then(()=>push(u))},ms)};
 const unpub=async u=>{if(!u.lk||!ready())return;const p='/contents/d/'+u.lk.i+'.json';try{const sha=await shaOf(p);if(sha)await api(p,{method:'DELETE',body:JSON.stringify({message:'remove',sha})})}catch{}};
 
+const seed=()=>{const C=(n,join,bd,car,cov,call)=>Object.assign(nc(),{n,tail:'0000',join,bd,car,call,cov});S.cust.push(C('김연습',plus(iso(-85),0),'0101',iso(20),[['일반암 진단비','5,000만원'],['유사암 진단비','1,000만원'],['질병 수술비','30만원']],iso(0)),C('이연습',iso(-360),'0623','',[['뇌혈관질환 진단비','2,000만원'],['허혈성심장질환 진단비','2,000만원']],iso(3)),C('박연습','','0705',iso(45),[['골절 진단비 (치아파절 포함)','30만원'],['상해 수술비','50만원']],''));S.cl.push({id:S.seq++,u:S.cust[0].id,k:'visit',d:iso(0),st:0,got:[0],memo:'연습용 청구'})};
 const ask=c=>{const m=miss(c),n=U(c.u).n;return m.length?`${n} 님, 보내 주신 서류 잘 받았습니다.\n아래 서류가 더 필요해요.\n${m.map(x=>'· '+x).join('\n')}\n병원 창구에서 "보험 청구용으로 주세요"라고 하시면 됩니다.`:c.st<2?`${n} 님, 서류를 모두 잘 받았습니다.\n제가 확인하고 보험사에 내도록 도와드릴게요. 내면 다시 알려 드리겠습니다.`:c.st==2?`${n} 님, 보험사에 서류를 냈습니다.\n보험사에서 확인 전화가 오면 사실대로 말씀해 주시고, 어려운 질문이 있으면 저에게 물어봐 주세요.`:`${n} 님, 보험사에서 결과가 나왔습니다.\n들어온 금액을 알려 주시면 빠진 것이 없는지 같이 확인해 드릴게요.`};
 const row=c=>`<button class="li" data-c="${c.id}" aria-current="${S.cid==c.id}"><span><b>${esc(U(c.u).n)} 님 · ${K[c.k][0]}</b><span class="m">${diff(c.d)==0?'오늘 받음':-diff(c.d)+'일 전에 받음'}${miss(c).length?` · <span class="r">서류 ${miss(c).length}개 빠짐</span>`:''}${c.ph||c.st>1?'':' · 사진 저장 전'}</span></span><span class="tag ${c.st==0?'n':''}">${ST[c.st]}</span></button>`;
 const nc=()=>({id:S.seq++,n:'',tail:'',join:'',call:'',car:'',bd:'',memo:'',cov:[],ev:[],log:[]});
@@ -181,9 +183,10 @@ document.addEventListener('change',e=>{const t=e.target,c=S.cl.find(x=>x.id==S.c
 document.addEventListener('input',e=>{const t=e.target,u=S.cust.find(x=>x.id==S.uid);if(t.id=='q'){S.q=t.value;$('ul').innerHTML=ulist()}else if(t.id=='cm')S.cl.find(x=>x.id==S.cid).memo=t.value;else if(t.dataset.k){u[t.dataset.k]=t.value;if(t.dataset.k=='n'||t.dataset.k=='tail')sched(u)}else if(t.dataset.v){const[i,j]=t.dataset.v.split(',');u.cov[i][j]=t.value;sched(u)}else if(t.dataset.e){const[i,f]=t.dataset.e.split(',');u.ev[i][f]=t.value}else if(/^gh/.test(t.id))return;keep()});
 const gate=()=>{const has=stored();$('nav').style.display='none';$('day').textContent='고객 정보는 이 기기에만, 비밀번호로 잠겨 저장됩니다';
 $('b').innerHTML=`<form id="lk" style="max-width:420px"><h2>${has?'비밀번호를 넣어 주세요':'비밀번호를 정해 주세요'}</h2>${has?'':'<p class="m" style="margin-top:6px">8자 이상입니다. 잊으면 되찾을 수 없으니 꼭 적어 두세요.</p>'}<label for="pw" style="display:block;margin-top:14px">비밀번호</label><input type="password" id="pw" autocomplete="${has?'current':'new'}-password">${has?'':'<label for="pw2" style="display:block;margin-top:10px">한 번 더</label><input type="password" id="pw2" autocomplete="new-password">'}<button class="k" style="margin-top:14px;width:100%">${has?'열기':'시작하기'}</button><h3>백업 파일 불러오기</h3><input type="file" id="rs" accept=".json,application/json" aria-label="백업 파일"></form>`;
-$('lk').onsubmit=async e=>{e.preventDefault();const pw=$('pw').value;if(has){try{const sa=d64(has.s),k=await derive(pw,sa),o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(has.i)},k,d64(has.c))));Object.assign(S,o);if(!S.gh)S.gh={o:'',r:'',t:''};salt=sa;ck=k}catch{return toast('비밀번호가 맞지 않습니다.')}}else{if(pw.length<8)return toast('8자 이상으로 정해 주세요.');if(pw!=$('pw2').value)return toast('두 비밀번호가 다릅니다.');salt=rnd(16);ck=await derive(pw,salt)}
+$('lk').onsubmit=async e=>{e.preventDefault();const pw=$('pw').value;if(has){try{const sa=d64(has.s),k=await derive(pw,sa),o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(has.i)},k,d64(has.c))));Object.assign(S,o);if(!S.gh)S.gh={o:'',r:'',t:''};salt=sa;ck=k}catch{return toast('비밀번호가 맞지 않습니다.')}}else{if(pw.length<8)return toast('8자 이상으로 정해 주세요.');if(pw!=$('pw2').value)return toast('두 비밀번호가 다릅니다.');salt=rnd(16);ck=await derive(pw,salt);if(TEST&&!S.cust.length)seed()}
 navigator.storage?.persist?.();$('nav').style.display='';draw(1)};
 $('rs').onchange=async e=>{try{const x=await e.target.files[0].text(),o=JSON.parse(x);if(!o.s||!o.i||!o.c)throw 0;if(has)localStorage.setItem(KEY+'.old',JSON.stringify(has));localStorage.setItem(KEY,x);gate();toast('불러왔습니다. 그때 쓰던 비밀번호를 넣어 주세요.')}catch{toast('백업 파일이 아닙니다.')}}};
 let away=0;addEventListener('popstate',e=>{if(!ck)return;const x=e.state||{t:'today',cid:null,uid:null,f:'all'};Object.assign(S,x);draw();$('v').scrollTop=0});document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(ck&&Date.now()-away>6e5)location.reload()});addEventListener('storage',e=>{if(e.key==KEY&&ck)location.reload()});gate();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 }
 </script></body></html>

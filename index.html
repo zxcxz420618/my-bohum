@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#120d0b">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/c-192.png"><link rel="apple-touch-icon" href="icons/c-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="내 보험">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600&display=swap">
 <style>
 :root{color-scheme:light;--bg:#0c0908;--stage:#231916;--on:#fff;--card:#fff;--ink:#0c0908;--sub:#5c4636;--line:#d9cfc0;--soft:#f7f3ec;--gold:#d7bc97;--gold2:#b8975f;--brown:#5a3d28;--red:#a3261c;--serif:"Noto Serif KR","Nanum Myeongjo",Batang,serif}
@@ -73,7 +74,7 @@ pin(){return inKakao?`<h2>인터넷 앱에서<br>열어 주세요</h2><p class="
 home(){const l=S.sent.at(-1);return `<div class="hero"><p class="s">내 보험</p><h2>${S.name?esc(S.name)+' 님,<br>':'안녕하세요,<br>'}무엇을 도와드릴까요?</h2><p class="s" style="margin-top:10px">담당자 김태윤<br>청구를 도와드리는 비용은 없어요</p></div>${wait()}
 <button class="big b" data-p="kind">${ic.cam}<span>청구 서류 보내기<small>필요한 서류부터 알려 드려요</small></span></button>
 <button class="big w" data-p="cov">${ic.sh}<span>내 보장 보기<small>담보 이름과 금액</small></span></button>
-${l&&K[l.k]?`<div class="say"><p class="s">마지막으로 보내신 것</p><b>${esc(K[l.k][0])}</b><p class="s">${esc(l.at)} · 사진 ${+l.n}장</p></div>`:''}${inKakao?`<div class="warn"><b>카톡 안에서는 사진을 보낼 수 없어요</b><a class="go b" href="${out()}">인터넷 앱으로 열기</a></div>`:''}`},
+${l&&K[l.k]?`<div class="say"><p class="s">마지막으로 보내신 것</p><b>${esc(K[l.k][0])}</b><p class="s">${esc(l.at)} · 사진 ${+l.n}장</p></div>`:''}${!S.L&&!S.name?`<div class="say"><p class="s">담당자가 카톡으로 보낸 주소를 길게 눌러 복사한 뒤 여기에 붙여 넣으면 내 보장이 보여요.</p><input id="lnk" aria-label="받은 주소" placeholder="주소 붙여 넣기" autocomplete="off" style="margin-top:8px"><button class="go b" data-a="lnk">열기</button></div>`:''}${inKakao?`<div class="warn"><b>카톡 안에서는 사진을 보낼 수 없어요</b><a class="go b" href="${out()}">인터넷 앱으로 열기</a></div>`:''}`},
 kind(){return `<button class="back" data-p="home">처음으로</button><h2>어떤 일이 있으셨어요?</h2>`+Object.entries(K).map(([k,v])=>`<button class="opt" data-k="${k}">${v[0]}</button>`).join('')},
 docs(){const v=K[S.kind];return `<button class="back" data-p="kind">뒤로</button><h2>이 서류가 필요해요</h2><p class="s">가지고 계신 것을 눌러 주세요. 빠진 것이 있어도 괜찮아요. 담당자가 알려 드려요.</p>`+v[1].map((d,i)=>`<label class="doc"><input type="checkbox" id="d${i}" data-d="${i}" ${S.got[i]?'checked':''}><span>${d.split('|')[0]}<small>${d.split('|')[1]||''}</small></span></label>`).join('')+`<div class="say"><p class="s">병원 창구에 이 화면을 보여 주세요</p><b>"${v[2]}"</b></div><button class="go b" data-p="photo">사진 찍으러 가기</button>${wait()}<p class="s" style="margin-top:12px">보험사마다 더 필요한 서류가 있을 수 있어요. 청구서, 신분증, 통장 사본은 여기로 보내지 마세요. 담당자가 따로 안내해 드려요.</p>${S.kind=='visit'?'<p class="s" style="margin-top:10px"><b>실손24</b>는 병원 서류를 떼지 않고 실손보험을 청구하는 무료 앱이에요. 연결된 병원만 돼요. 궁금하면 담당자에게 물어보세요.</p>':''}`},
 photo(){return `<button class="back" data-p="docs">뒤로</button><h2>서류를 찍어 주세요</h2><p class="s">밝은 곳에서 종이가 다 나오게 찍어 주세요.</p><label class="go b" for="file" style="display:flex;align-items:center;justify-content:center;cursor:pointer">사진 찍기 또는 고르기</label><input type="file" id="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0">${wait()}`},
@@ -106,6 +107,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(d.a=='masked'){if(!long())return toast('번호 위를 옆으로 길게 문질러 주세요.');src.out=label($('cv'));return go('check')}
  if(d.a=='clean'||d.a=='add'){pg.push(d.a=='clean'?label(src.base):src.out);src=null;boxes=[];return go('send')}
  if(d.a=='send')return $('agree').checked?post():toast('동의 네모 칸을 먼저 눌러 주세요.');
+ if(d.a=='lnk'){const m=$('lnk').value.match(/#([\w-]{8,40})\.([\w-]{20,80})/);if(!m)return toast('카톡에서 받은 주소를 그대로 붙여 넣어 주세요.');lockd={i:m[1],k:m[2]};return go('pin')}
  if(d.a=='nopin'){lockd=null;return go('home')}
  if(d.a=='pin'){const v=$('pin').value.trim();if(!/^\d{4}$/.test(v))return toast('숫자 4개를 눌러 주세요.');b.disabled=true;b.textContent='여는 중이에요';try{const l={i:lockd.i,k:lockd.k,p:v};put(await pull(l));S.L=l;lockd=null;go('home')}catch(e){b.disabled=false;b.textContent='열기';$('pin').value='';toast(e=='net'?'인터넷이 연결되지 않았어요. 잠시 뒤 다시 눌러 주세요.':typeof e=='number'?'아직 준비 중이에요. 1~2분 뒤 다시 눌러 주시고, 안 되면 담당자에게 전화 주세요.':'번호가 맞지 않아요. 안 되면 담당자에게 전화 주세요.')}return}
  if(d.a=='send2')return post();
@@ -124,5 +126,6 @@ addEventListener('popstate',e=>{if(!lockd){S.p=P[e.state?.p]?e.state.p:'home';dr
 mine();
 if(inKakao)addEventListener('load',()=>setTimeout(()=>location.href=out(),600));
 draw();fresh();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>
