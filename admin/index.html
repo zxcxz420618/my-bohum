@@ -18,7 +18,7 @@ input,select,textarea{width:100%;min-height:48px;border:1px solid #bfb09b;border
 h2{font:600 24px/1.35 var(--serif)}h3{font-size:18px;color:var(--brown);margin:24px 0 8px}.m{color:var(--sub);font-size:16px}.r{color:var(--red)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 header{background:linear-gradient(120deg,#35261e,#0c0908 65%);color:#fff;padding:18px max(4vw,16px) 16px;border-bottom:3px solid var(--gold2)}
-header{position:relative}#rf{position:absolute;right:max(4vw,16px);top:14px;background:transparent;color:var(--gold);border:1px solid var(--gold2);font-size:16px}
+header{position:relative}#rf{position:absolute;right:max(4vw,16px);top:50%;transform:translateY(-50%);background:var(--gold);color:#0c0908;border:0;border-radius:24px;font-size:18px;font-weight:700;min-height:48px;padding:6px 18px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 10px #0008}#rf svg{width:20px;height:20px}header{padding-right:150px!important}
 header h1{font:600 28px/1.2 var(--serif);color:var(--gold)}header p{font-size:16px;margin-top:4px}
 nav{display:flex;background:var(--stage);padding:0 max(4vw,16px)}nav button{flex:1;max-width:170px;min-height:56px;background:none;border:0;border-radius:0;border-bottom:4px solid transparent;color:#fff;padding:6px 4px}nav button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);font-weight:700}
 #v{flex:1;overflow-y:auto;background:#fff;padding:22px max(4vw,16px) 60px}#v>div{max-width:1120px;margin:auto}
@@ -33,11 +33,13 @@ nav{display:flex;background:var(--stage);padding:0 max(4vw,16px)}nav button{flex
 details{margin-top:12px;border-top:1px solid var(--line)}summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--brown)}
 .ev{border-bottom:1px solid var(--line)}.ev .li{border:0}.act{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 12px}.act button{min-height:44px;font-size:15px;padding:4px 12px}
 .cov.e2{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto}.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.th{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:8px}.th img{width:100%;height:180px;object-fit:cover;object-position:top;border:1px solid var(--brown);cursor:zoom-in;display:block}
+#pv{position:fixed;inset:0;background:#000e;z-index:20;display:flex;align-items:center;justify-content:center;padding:10px}#pv img{max-width:100%;max-height:100%}#pv p{position:absolute;top:10px;left:0;right:0;text-align:center;color:#fff}
 #back{display:none}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.two.d>:first-child,.two:not(.d)>:last-child{display:none}#back{display:inline-block;margin-bottom:12px}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--stage);color:#fff;border:1px solid var(--gold2);padding:10px 16px;display:none;gap:12px;align-items:center;width:max-content;max-width:92vw;z-index:9}
 </style></head><body>
-<header><button id="rf" aria-label="새로고침">새로고침</button><h1>보험 관리자</h1><p id="day"></p></header>
+<header><button id="rf" aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>새로고침</button><h1>보험 관리자</h1><p id="day"></p></header>
 <nav id="nav" aria-label="메뉴"></nav>
 <div id="v"><div id="b"></div></div>
 <div id="toast" role="status"><span></span><button class="g" id="undo">되돌리기</button></div>
@@ -56,8 +58,10 @@ if(/\.github\.io$/i.test(location.hostname)){S.gh.o=location.hostname.split('.')
 let und=null,tm,ck=null,salt=null,q=Promise.resolve();
 const e64=u=>{let r='';for(const x of u)r+=String.fromCharCode(x);return btoa(r)},d64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 const u64=u=>e64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),b64u=x=>d64(x.replace(/-/g,'+').replace(/_/g,'/')),rnd=n=>crypto.getRandomValues(new Uint8Array(n));
-const derive=async(pw,sa,it=400000)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:sa,iterations:it},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-const save=()=>{if(!ck)return;const j=new TextEncoder().encode(JSON.stringify({cust:S.cust,cl:S.cl,seq:S.seq,gh:S.gh}));q=q.then(async()=>{const iv=rnd(12),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},ck,j);localStorage.setItem(KEY,JSON.stringify({s:e64(salt),i:e64(iv),c:e64(new Uint8Array(c))}))}).catch(()=>toast('저장하지 못했습니다. 백업을 먼저 받아 주세요.'))};
+const derive=async(pw,sa,it=400000,ex=false)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:sa,iterations:it},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},ex,['encrypt','decrypt']);
+/* 새로고침해도 다시 묻지 않도록, 앱이 열려 있는 동안만 열쇠를 이 탭에 둔다. 앱을 닫거나 잠그면 사라진다 */
+const SK=KEY+'.session',hold=async k=>{try{sessionStorage.setItem(SK,e64(new Uint8Array(await crypto.subtle.exportKey('raw',k))))}catch{}},drop=()=>{try{sessionStorage.removeItem(SK)}catch{}};
+const save=()=>{if(!ck)return;const j=new TextEncoder().encode(JSON.stringify({cust:S.cust,cl:S.cl,seq:S.seq,gh:S.gh,ib:S.ib||null}));q=q.then(async()=>{const iv=rnd(12),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},ck,j);localStorage.setItem(KEY,JSON.stringify({s:e64(salt),i:e64(iv),c:e64(new Uint8Array(c))}))}).catch(()=>toast('저장하지 못했습니다. 백업을 먼저 받아 주세요.'))};
 const late=()=>{if(!S.cust.length)return false;try{return Date.now()-(+localStorage.getItem(KEY+'.b')||0)>6048e5}catch{return false}};
 const stored=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
 const U=i=>S.cust.find(x=>x.id==i)||{n:'지운 고객',cov:[]},miss=c=>K[c.k][1].filter((x,i)=>!c.got.includes(i)&&!x.includes('이면)'));
@@ -76,7 +80,7 @@ const why=e=>e==401?'GitHub 열쇠(토큰)가 맞지 않거나 기한이 지났�
 const shaOf=async p=>{const g=await api(p);if(g.status==404)return undefined;if(!g.ok)throw g.status;return (await g.json()).sha};
 const push=async u=>{if(!u.lk||!S.cust.includes(u))return;if(!ready())return mark(u,'GitHub 연결이 안 되어 있어 고객 앱에 반영하지 못했습니다.',1);if(!/^\d{4}$/.test(u.tail||''))return mark(u,'휴대폰 뒤 4자리를 적으면 고객 앱에 반영됩니다.',1);
  mark(u,'고객 앱에 반영하는 중입니다…');
- try{const n=new Date(),pl=new TextEncoder().encode(JSON.stringify({n:u.n.trim(),c:u.cov.filter(v=>v[0].trim()),d:n.getFullYear()+'. '+(n.getMonth()+1)+'. '+n.getDate()+'.'})),iv=rnd(12),k=await derive(u.tail,b64u(u.lk.k),300000),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,pl)),content=btoa(JSON.stringify({v:1,i:e64(iv),c:e64(c)})),p='/contents/d/'+u.lk.i+'.json';
+ try{const n=new Date(),pl=new TextEncoder().encode(JSON.stringify({n:u.n.trim(),c:u.cov.filter(v=>v[0].trim()),d:n.getFullYear()+'. '+(n.getMonth()+1)+'. '+n.getDate()+'.',...(S.ib?{ib:{u:S.ib.u,w:S.ib.w,pub:S.ib.pub}}:{})})),iv=rnd(12),k=await derive(u.tail,b64u(u.lk.k),300000),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,pl)),content=btoa(JSON.stringify({v:1,i:e64(iv),c:e64(c)})),p='/contents/d/'+u.lk.i+'.json';
   for(let t=0;t<3;t++){const sha=await shaOf(p),r=await api(p,{method:'PUT',body:JSON.stringify({message:'update',content,...(sha?{sha}:{})})});
    if(r.ok){u.lk.at=Date.now();save();return mark(u,'고객 앱에 반영했습니다. 1~2분 뒤 고객 화면에 보입니다.')}
    if(r.status==401||r.status==403||r.status==404)throw r.status;await new Promise(z=>setTimeout(z,800))}
@@ -85,6 +89,26 @@ const sched=(u,ms=2500)=>{if(!u?.lk)return;mark(u,'고친 내용을 곧 고객 �
 const unpub=async u=>{if(!u.lk||!ready())return;const p='/contents/d/'+u.lk.i+'.json';try{const sha=await shaOf(p);if(sha)await api(p,{method:'DELETE',body:JSON.stringify({message:'remove',sha})})}catch{}};
 
 const seed=()=>{const C=(n,join,bd,car,cov,call)=>Object.assign(nc(),{n,tail:'0000',join,bd,car,call,cov});S.cust.push(C('김연습',plus(iso(-85),0),'0101',iso(20),[['일반암 진단비','5,000만원'],['유사암 진단비','1,000만원'],['질병 수술비','30만원']],iso(0)),C('이연습',iso(-360),'0623','',[['뇌혈관질환 진단비','2,000만원'],['허혈성심장질환 진단비','2,000만원']],iso(3)),C('박연습','','0705',iso(45),[['골절 진단비 (치아파절 포함)','30만원'],['상해 수술비','50만원']],''));S.cl.push({id:S.seq++,u:S.cust[0].id,k:'visit',d:iso(0),st:0,got:[0],memo:'연습용 청구'})};
+const IBU='https://bohum-inbox.zxcxz42.workers.dev';
+const hx=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const pdb=()=>new Promise((ok,no)=>{const r=indexedDB.open(KEY+'.pics',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const ptx=async(m,f)=>{const d=await pdb();return new Promise((ok,no)=>{const t=d.transaction('p',m),r=f(t.objectStore('p'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})};
+const IMG=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+/* 받은 사진은 관리자 비밀번호 열쇠로 다시 잠가서 이 휴대폰 안에만 둔다 */
+const psave=async(id,img)=>{const iv=rnd(12),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},ck,new TextEncoder().encode(JSON.stringify(img)));await ptx('readwrite',o=>o.put({iv,c},id))};
+const pload=async id=>{const v=await ptx('readonly',o=>o.get(id));return v?JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:v.iv},ck,v.c))):[]};
+const pdel=id=>ptx('readwrite',o=>o.delete(id)).catch(()=>{});
+let ibBusy=false;
+const inbox=async()=>{if(!S.ib?.u||!ck||ibBusy)return;ibBusy=true;let got=0;
+ try{const l=await (await fetch(S.ib.u+'/list?r='+S.ib.r,{cache:'no-store'})).json(),pk=await crypto.subtle.importKey('jwk',S.ib.priv,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+  for(const it of (l.items||[]).sort((a,b)=>a.t-b.t)){const qs='?r='+S.ib.r+'&id='+encodeURIComponent(it.id);let m=null;
+   try{const g=await fetch(S.ib.u+'/get'+qs,{cache:'no-store'});if(!g.ok)continue;const e=await g.json(),raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},pk,d64(e.k)),ak=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(e.i)},ak,d64(e.c))))}catch(x){if(x instanceof TypeError)continue}
+   if(m&&K[m.k]&&Array.isArray(m.img)){const img=m.img.filter(x=>typeof x=='string'&&IMG.test(x)),nm=String(m.n||'').trim();let p=S.cust.find(x=>x.lk&&x.lk.i==m.i)||(nm&&S.cust.find(x=>x.n.trim()==nm));if(!p){p=nc();p.n=nm||'이름 없는 고객';S.cust.push(p)}
+    const n={id:S.seq++,u:p.id,k:m.k,d:iso(0),st:0,got:(Array.isArray(m.got)?m.got:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<K[m.k][1].length),memo:'고객 앱에서 바로 받음',pics:img.length,ph:true};
+    await psave(n.id,img);S.cl.push(n);save();await q;got++;toast(p.n+' 님 '+K[m.k][0]+' 서류 사진 '+n.pics+'장이 도착했습니다.')}
+   await fetch(S.ib.u+'/del'+qs,{method:'DELETE'})}}catch(x){console.warn('inbox',x)}
+ ibBusy=false;if(got)draw()};
+const showp=async()=>{const c=S.cl.find(x=>x.id==S.cid);if(!c?.pics||!$('pics'))return;try{const l=await pload(c.id);if(S.cid!=c.id||!$('pics'))return;$('pics').innerHTML=l.map((x,i)=>`<img src="${x}" alt="${i+1}번째 사진" data-pv="${i}">`).join('')||'<p class="m">사진이 없습니다.</p>'}catch{$('pics').innerHTML='<p class="r">사진을 열지 못했습니다.</p>'}};
 const ask=c=>{const m=miss(c),n=U(c.u).n;return m.length?`${n} 님, 보내 주신 서류 잘 받았습니다.\n아래 서류가 더 필요해요.\n${m.map(x=>'· '+x).join('\n')}\n병원 창구에서 "보험 청구용으로 주세요"라고 하시면 됩니다.`:c.st<2?`${n} 님, 서류를 모두 잘 받았습니다.\n제가 확인하고 보험사에 내도록 도와드릴게요. 내면 다시 알려 드리겠습니다.`:c.st==2?`${n} 님, 보험사에 서류를 냈습니다.\n보험사에서 확인 전화가 오면 사실대로 말씀해 주시고, 어려운 질문이 있으면 저에게 물어봐 주세요.`:`${n} 님, 보험사에서 결과가 나왔습니다.\n들어온 금액을 알려 주시면 빠진 것이 없는지 같이 확인해 드릴게요.`};
 const row=c=>`<button class="li" data-c="${c.id}" aria-current="${S.cid==c.id}"><span><b>${esc(U(c.u).n)} 님 · ${K[c.k][0]}</b><span class="m">${diff(c.d)==0?'오늘 받음':-diff(c.d)+'일 전에 받음'}${miss(c).length?` · <span class="r">서류 ${miss(c).length}개 빠짐</span>`:''}${c.ph||c.st>1?'':' · 사진 저장 전'}</span></span><span class="tag ${c.st==0?'n':''}">${ST[c.st]}</span></button>`;
 const nc=()=>({id:S.seq++,n:'',tail:'',join:'',call:'',car:'',bd:'',memo:'',cov:[],ev:[],log:[]});
@@ -114,12 +138,13 @@ ${late()?'<div class="msg" style="margin-top:16px"><b>백업할 때가 됐습니
 <h3>백업</h3><p class="m">휴대폰을 바꾸거나 인터넷 기록을 지우면 내용이 사라집니다. 일주일에 한 번은 받아 두세요. 백업 파일을 열 때도 지금 비밀번호가 필요합니다.</p><button class="g" id="bak2" style="margin-top:8px">백업 파일 받기</button> <button id="lock">잠그기</button>
 <h3>고객 앱 연결</h3><p class="m">${ready()?'연결되어 있습니다. 고객 보장을 고치면 고객 앱에 자동으로 바뀝니다.':'한 번만 하면 됩니다. 처음 설치할 때 받은 GitHub 열쇠(토큰)를 넣어 주세요.'}</p>
 <div class="f2"><div><label for="ghO">GitHub 아이디</label><input id="ghO" value="${esc(S.gh.o)}" autocomplete="off" autocapitalize="off"></div><div><label for="ghR">저장소 이름</label><input id="ghR" value="${esc(S.gh.r)}" autocomplete="off" autocapitalize="off"></div></div>
-<label for="ghT" style="display:block;margin-top:10px">열쇠(토큰)</label><input type="password" id="ghT" autocomplete="off" placeholder="${S.gh.t?'넣어 두었습니다 · 바꿀 때만 넣으세요':'github_pat_ 로 시작합니다'}"><button class="k" id="ghS" style="margin-top:8px">연결 확인하고 저장</button>`},
+<label for="ghT" style="display:block;margin-top:10px">열쇠(토큰)</label><input type="password" id="ghT" autocomplete="off" placeholder="${S.gh.t?'넣어 두었습니다 · 바꿀 때만 넣으세요':'github_pat_ 로 시작합니다'}"><button class="k" id="ghS" style="margin-top:8px">연결 확인하고 저장</button>
+<h3>사진 바로 받기</h3><p class="m">${S.ib?'<b>켜져 있습니다.</b> 고객이 앱에서 보낸 서류 사진이 카톡 없이 여기로 바로 옵니다. 사진은 이 휴대폰에서만 풀립니다.':'켜면 고객이 앱에서 보낸 서류 사진이 카톡 없이 여기로 바로 옵니다. 사진은 잠겨서 오고 이 휴대폰에서만 풀립니다.'}</p><label for="ibU" style="display:block;margin-top:8px">사진 보관함 주소</label><input id="ibU" value="${esc(S.ib?.u||IBU)}" autocomplete="off" autocapitalize="off"><button class="k" id="ibOn" style="margin-top:8px">${S.ib?'다시 확인':'켜기'}</button><p class="m" style="margin-top:6px">받은 사진은 백업 파일에 들어가지 않습니다. 보험사에 낸 뒤에는 청구를 지워도 됩니다.</p>`},
 claim(){const l=S.cl.filter(c=>S.f=='all'||(S.f=='miss'?c.st<3&&miss(c).length:c.st==S.f)),c=S.cl.find(x=>x.id==S.cid);
 return `<div class="two ${c?'d':''}"><div><h2>청구</h2><label for="f">보기</label><select id="f">${[['all','전체'],...ST.map((s,i)=>[i,s]),['miss','서류 빠진 건']].map(([v,n])=>`<option value="${v}" ${S.f==v?'selected':''}>${n}</option>`).join('')}</select>${l.map(row).join('')||'<p style="margin-top:14px">해당하는 청구가 없습니다.</p>'}<h3>직접 더하기</h3><div class="f2"><div><label for="nu">고객</label><select id="nu">${S.cust.map(u=>`<option value="${u.id}">${esc(u.n)}</option>`).join('')}</select></div><div><label for="nk">종류</label><select id="nk">${Object.entries(K).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div></div><button class="g" id="addc" style="margin-top:10px">청구 더하기</button></div>
 <div class="pan">${c?`<button id="back">목록으로</button><h2>${esc(U(c.u).n)} 님 · ${K[c.k][0]}</h2><p class="m">${md(c.d)}에 받음</p><div class="st">${ST.map((s,i)=>`<button data-s="${i}" aria-pressed="${c.st==i}">${s}</button>`).join('')}</div>
 <h3>서류 확인</h3>${K[c.k][1].map((d,i)=>`<label class="ck"><input type="checkbox" id="g${i}" data-g="${i}" ${c.got.includes(i)?'checked':''}>${d}</label>`).join('')}
-<label class="ck" style="margin-top:14px;background:var(--soft);padding:0 10px"><input type="checkbox" id="ph" ${c.ph?'checked':''}>카톡 사진을 내 앨범에 저장했어요</label><p class="m">카톡 사진은 시간이 지나면 안 열릴 수 있으니 받은 날 저장하세요.</p><h3>고객에게 보낼 문구</h3><div class="msg" id="msg">${esc(ask(c))}</div><button class="k" data-copy="msg">문구 복사</button>
+${c.pics?`<h3>받은 사진 ${c.pics}장</h3><p class="m">사진을 누르면 크게 보입니다. 보험사에 낼 때는 아래 버튼으로 휴대폰에 저장하세요.</p><div class="th" id="pics"><p class="m">불러오는 중입니다…</p></div><button class="k" id="pall" style="margin-top:10px">사진 모두 휴대폰에 저장</button>`:`<label class="ck" style="margin-top:14px;background:var(--soft);padding:0 10px"><input type="checkbox" id="ph" ${c.ph?'checked':''}>카톡 사진을 내 앨범에 저장했어요</label><p class="m">카톡 사진은 시간이 지나면 안 열릴 수 있으니 받은 날 저장하세요.</p>`}<h3>고객에게 보낼 문구</h3><div class="msg" id="msg">${esc(ask(c))}</div><button class="k" data-copy="msg">문구 복사</button>
 <h3>이 고객의 보장</h3>${U(c.u).cov.map(v=>`<p>${esc(v[0])} <b>${esc(v[1])}</b></p>`).join('')||'<p>적어 둔 보장이 없습니다.</p>'}<button data-u="${c.u}" style="margin-top:8px">고객 화면으로</button>
 <h3>메모</h3><textarea id="cm" rows="3" aria-label="청구 메모">${esc(c.memo)}</textarea><button id="delc" style="margin-top:10px">이 청구 지우기</button>`:'<p>왼쪽에서 청구를 고르세요.</p>'}</div></div>`},
 cust(){const u=S.cust.find(x=>x.id==S.uid),s=u&&sy[u.id];
@@ -140,9 +165,14 @@ say(){return '<h2>자주 보내는 문구</h2><p class="m">복사해서 문자�
 const ulist=()=>{const l=S.cust.filter(u=>u.n.includes(S.q.trim())).sort((a,b)=>S.so=='call'?(a.call||'9999').localeCompare(b.call||'9999'):S.so=='old'?last(a).localeCompare(last(b)):a.n.localeCompare(b.n,'ko'));return l.map(u=>`<button class="li" data-u="${u.id}" aria-current="${S.uid==u.id}"><span><b>${esc(u.n||'새 고객')} 님</b><span class="m">보장 ${u.cov.length}개${u.lk?' · 고객 앱 연결됨':''}${last(u)?' · 마지막 연락 '+md(last(u)):''}</span></span>${u.call?`<span class="tag ${diff(u.call)<=0?'n':''}">연락 ${when(diff(u.call))}</span>`:''}</button>`).join('')||'<p style="margin-top:12px">찾는 이름이 없습니다.</p>'};
 const care=u=>{const b=nbd(u.bd),r=[];if(u.join)r.push(`90일 뒤 ${ymd(plus(u.join,90))} · 1년 뒤 ${ymd(plus(u.join,'y'))}<br>암 보장 시작일과 감액 기간은 상품마다 다르니 증권에서 확인하세요.`);if(b)r.push(`생일 ${+b.slice(0,2)}월 ${+b.slice(2)}일 · 보험나이 오르는 날(상령일) ${md(yearly(b,6))}`);else if(u.bd)r.push('<span class="r">생일은 0315처럼 월일 4자리로 적어 주세요.</span>');return r.length?`<p class="m" style="margin-top:6px">${r.join('<br>')}</p>`:''};
 const keep=()=>save();
-const draw=top=>{const y=$('v').scrollTop;$('day').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})+' · 고객 내용은 이 기기에만 저장됩니다';$('nav').innerHTML=T.map(([k,n])=>`<button id="n-${k}" data-t="${k}" aria-pressed="${S.t==k}">${n}</button>`).join('');$('b').innerHTML=V[S.t]();$('v').scrollTop=top?0:y;if(top)history.pushState({t:S.t,cid:S.cid,uid:S.uid,f:S.f},'');keep()};
+const draw=top=>{const y=$('v').scrollTop;$('day').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})+' · 고객 내용은 이 기기에만 저장됩니다';$('nav').innerHTML=T.map(([k,n])=>`<button id="n-${k}" data-t="${k}" aria-pressed="${S.t==k}">${n}</button>`).join('');$('b').innerHTML=V[S.t]();$('v').scrollTop=top?0:y;if(S.t=='claim'&&S.cid)showp();if(top)history.pushState({t:S.t,cid:S.cid,uid:S.uid,f:S.f},'');keep()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=S.cl.find(x=>x.id==S.cid),u=S.cust.find(x=>x.id==S.uid);
-if(b.id=='rf')return q.then(()=>location.reload());
+if(b.id=='rf'){b.disabled=true;return q.then(()=>location.reload())}
+if(b.id=='pall'){pload(c.id).then(l=>{l.forEach((u2,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=u2;a.download=U(c.u).n+'_'+K[c.k][0]+'_'+(i+1)+'.jpg';a.click()},i*500));toast('사진 '+l.length+'장을 저장했습니다. 휴대폰 "다운로드"에 있습니다.')}).catch(()=>toast('사진을 열지 못했습니다.'));return}
+if(b.id=='ibOn'){const url=$('ibU').value.trim().replace(/\/+$/,'');if(!/^https:\/\/[\w.-]+$/.test(url))return toast('주소를 확인해 주세요.');if(!ready())return toast('먼저 위의 "고객 앱 연결"을 해 주세요.');b.disabled=true;b.textContent='확인하는 중입니다';
+ (async()=>{let ib=S.ib;if(!ib){const r=u64(rnd(32)),kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);ib={r,w:await hx(r),pub:await crypto.subtle.exportKey('jwk',kp.publicKey),priv:await crypto.subtle.exportKey('jwk',kp.privateKey)}}
+  const x=await fetch(url+'/list?r='+ib.r,{cache:'no-store'});if(!x.ok)throw x.status;ib.u=url;S.ib=ib;save();draw();toast('켰습니다. 고객 앱에 "담당자에게 바로 보내기"가 생깁니다.');S.cust.filter(v=>v.lk).forEach(v=>sched(v,500));inbox()})()
+ .catch(()=>{b.disabled=false;b.textContent='켜기';toast('사진 받는 주소에 연결하지 못했습니다. 주소를 확인해 주세요.')});return}
 if(b.id=='pastek'){navigator.clipboard.readText().then(t=>{if(!t.includes('[내 보험]'))return toast('복사한 글에 "[내 보험]"이 없습니다. 카톡에서 그 글을 길게 눌러 복사해 주세요.');$('kt').value=t;$('addk').click()}).catch(()=>toast('아래 칸을 길게 눌러 붙여 넣은 뒤 "청구로 올리기"를 눌러 주세요.'));return}
 if(b.id=='undo'){und?.();$('toast').style.display='none';return draw()}
 if(b.id=='ghS'){const o=$('ghO').value.trim(),r=$('ghR').value.trim(),t=$('ghT').value.trim()||S.gh.t;if(!o||!r||!t)return toast('세 칸을 모두 채워 주세요.');b.disabled=true;b.textContent='확인하는 중입니다';
@@ -172,7 +202,7 @@ if(b.id=='bulkgo'){const nw=[],dup=[],bad=[];for(const l of $('bulk').value.spli
  if(!nw.length)return toast('등록할 줄이 없습니다.');S.cust.push(...nw);draw();return toast(nw.length+'명을 등록했습니다.'+(dup.length?' 이미 있는 이름: '+dup.join(', ')+'.':'')+(bad.length?' 칸을 다시 확인할 분: '+bad.join(', ')+'.':''),()=>nw.forEach(c=>S.cust.splice(S.cust.indexOf(c),1)))}
 if(d.s){c.st=+d.s;return draw()}
 const rm=(a,x,m,after)=>{const i=a.indexOf(x);a.splice(i,1);toast(m,()=>{a.splice(i,0,x);after?.()})};
-if(b.id=='delc'){S.cid=null;rm(S.cl,c,'청구를 지웠습니다.');return draw(1)}
+if(b.id=='delc'){S.cid=null;rm(S.cl,c,'청구를 지웠습니다.');if(c.pics)setTimeout(()=>{if(!S.cl.includes(c))pdel(c.id)},8000);return draw(1)}
 if(b.id=='delu'){if(S.cl.some(x=>x.u==u.id))return toast('청구 기록이 있는 고객입니다. 청구를 먼저 지워 주세요.');S.uid=null;rm(S.cust,u,'고객을 지웠습니다. 고객 앱에서도 보장이 사라집니다.',()=>sched(u,0));unpub(u);return draw(1)}
 if(d.dv){rm(u.cov,u.cov[+d.dv],'담보를 지웠습니다.',()=>sched(u));sched(u);return draw()}
 if(b.id=='addv'){u.cov.push(['','']);draw();return $('a'+(u.cov.length-1)).focus()}
@@ -180,16 +210,21 @@ if(b.id=='addu'){const n=nc();S.cust.push(n);S.uid=n.id;S.q='';draw(1);return $(
 if(b.id=='addc'){if(!S.cust.length)return toast('고객을 먼저 더해 주세요.');const n={id:S.seq++,u:+$('nu').value,k:$('nk').value,d:iso(0),st:0,got:[],memo:''};S.cl.push(n);S.cid=n.id;return draw(1)}
 if(b.id=='addk'){const m=$('kt').value.match(/\[내 보험\]\s*([^\/\n]+?)\s*\/\s*([^\/\n]+?)\s*\/\s*([^\/\n]*?)\s*\/\s*사진\s*(\d+)장/),k=m&&Object.keys(K).find(x=>K[x][0]==m[2]);if(!k)return toast('"[내 보험]"으로 시작하는 글을 그대로 붙여 넣어 주세요.');const same=S.cust.filter(x=>x.n.trim()==m[1]);let p=same[0];if(!p){p={id:S.seq++,n:m[1],tail:'',join:'',call:'',car:'',memo:'',cov:[]};S.cust.push(p)}const ds=m[3].split(',').map(x=>x.trim()),n={id:S.seq++,u:p.id,k,d:iso(0),st:0,got:K[k][1].map((x,i)=>ds.includes(x.split(' (')[0])?i:-1).filter(i=>i>=0),memo:'카톡 사진 '+m[4]+'장'};S.cl.push(n);S.t='claim';S.f='all';S.cid=n.id;draw(1);return toast(same.length>1?'같은 이름이 '+same.length+'명입니다. 누구인지 확인해 주세요.':same.length?'청구로 올렸습니다. 사진과 서류 체크가 맞는지 봐 주세요.':'새 고객으로 올렸습니다. 이름을 확인해 주세요.')}
 if(b.id=='bak'||b.id=='bak2'){q.then(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([localStorage.getItem(KEY)],{type:'application/json'}));a.download='보험관리자_백업_'+iso(0)+'.json';a.click();localStorage.setItem(KEY+'.b',Date.now());draw();toast('백업 파일을 받았습니다.')});return}
-if(b.id=='lock')return q.then(()=>location.reload());
+if(b.id=='lock')return q.then(()=>{drop();location.reload()});
 });
+document.addEventListener('click',e=>{const i=e.target.closest('img[data-pv]');if(i){const v=document.createElement('div');v.id='pv';v.innerHTML='<p>누르면 닫힙니다</p>';const m=new Image();m.src=i.src;m.alt=i.alt;v.append(m);v.onclick=()=>v.remove();document.body.append(v)}});
 document.addEventListener('change',e=>{const t=e.target,c=S.cl.find(x=>x.id==S.cid);if(t.id=='f'){S.f=t.value;S.cid=null;return draw()}if(t.id=='so'){S.so=t.value;$('ul').innerHTML=ulist();return keep()}if(t.id=='ph'){S.cl.find(x=>x.id==S.cid).ph=t.checked;draw()}if(t.dataset.g){const i=+t.dataset.g;c.got=t.checked?[...c.got,i]:c.got.filter(x=>x!=i);draw();$(t.id)?.focus()}if(t.dataset.k&&t.dataset.k!='memo'){const u=S.cust.find(x=>x.id==S.uid);setTimeout(()=>{if(S.t!='cust'||S.uid!=u?.id)return;if($('ul'))$('ul').innerHTML=ulist();if($('uh'))$('uh').textContent=(u.n||'새 고객')+' 님';if($('uw'))$('uw').innerHTML=care(u)},300)}});
 document.addEventListener('input',e=>{const t=e.target,u=S.cust.find(x=>x.id==S.uid);if(t.id=='q'){S.q=t.value;$('ul').innerHTML=ulist()}else if(t.id=='cm')S.cl.find(x=>x.id==S.cid).memo=t.value;else if(t.dataset.k){u[t.dataset.k]=t.value;if(t.dataset.k=='n'||t.dataset.k=='tail')sched(u)}else if(t.dataset.v){const[i,j]=t.dataset.v.split(',');u.cov[i][j]=t.value;sched(u)}else if(t.dataset.e){const[i,f]=t.dataset.e.split(',');u.ev[i][f]=t.value}else if(/^gh/.test(t.id))return;keep()});
 const gate=()=>{const has=stored();$('nav').style.display='none';$('day').textContent='고객 정보는 이 기기에만, 비밀번호로 잠겨 저장됩니다';
 $('b').innerHTML=`<form id="lk" style="max-width:420px"><h2>${has?'비밀번호를 넣어 주세요':'비밀번호를 정해 주세요'}</h2>${has?'':'<p class="m" style="margin-top:6px">8자 이상입니다. 잊으면 되찾을 수 없으니 꼭 적어 두세요.</p>'}<label for="pw" style="display:block;margin-top:14px">비밀번호</label><input type="password" id="pw" autocomplete="${has?'current':'new'}-password">${has?'':'<label for="pw2" style="display:block;margin-top:10px">한 번 더</label><input type="password" id="pw2" autocomplete="new-password">'}<button class="k" style="margin-top:14px;width:100%">${has?'열기':'시작하기'}</button><h3>백업 파일 불러오기</h3><input type="file" id="rs" accept=".json,application/json" aria-label="백업 파일"></form>`;
-$('lk').onsubmit=async e=>{e.preventDefault();const pw=$('pw').value;if(has){try{const sa=d64(has.s),k=await derive(pw,sa),o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(has.i)},k,d64(has.c))));Object.assign(S,o);if(!S.gh)S.gh={o:'',r:'',t:''};salt=sa;ck=k}catch{return toast('비밀번호가 맞지 않습니다.')}}else{if(pw.length<8)return toast('8자 이상으로 정해 주세요.');if(pw!=$('pw2').value)return toast('두 비밀번호가 다릅니다.');salt=rnd(16);ck=await derive(pw,salt);if(TEST&&!S.cust.length)seed()}
-navigator.storage?.persist?.();$('nav').style.display='';draw(1)};
+$('lk').onsubmit=async e=>{e.preventDefault();const pw=$('pw').value;if(has){try{const sa=d64(has.s),k=await derive(pw,sa),o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(has.i)},k,d64(has.c))));Object.assign(S,o);if(!S.gh)S.gh={o:'',r:'',t:''};salt=sa;ck=k;hold(await derive(pw,sa,400000,true))}catch{return toast('비밀번호가 맞지 않습니다.')}}else{if(pw.length<8)return toast('8자 이상으로 정해 주세요.');if(pw!=$('pw2').value)return toast('두 비밀번호가 다릅니다.');salt=rnd(16);ck=await derive(pw,salt);hold(await derive(pw,salt,400000,true));if(TEST&&!S.cust.length)seed()}
+navigator.storage?.persist?.();$('nav').style.display='';draw(1);inbox()};
 $('rs').onchange=async e=>{try{const x=await e.target.files[0].text(),o=JSON.parse(x);if(!o.s||!o.i||!o.c)throw 0;if(has)localStorage.setItem(KEY+'.old',JSON.stringify(has));localStorage.setItem(KEY,x);gate();toast('불러왔습니다. 그때 쓰던 비밀번호를 넣어 주세요.')}catch{toast('백업 파일이 아닙니다.')}}};
-let away=0;addEventListener('popstate',e=>{if(!ck)return;const x=e.state||{t:'today',cid:null,uid:null,f:'all'};Object.assign(S,x);draw();$('v').scrollTop=0});document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(ck&&Date.now()-away>6e5)location.reload()});addEventListener('storage',e=>{if(e.key==KEY&&ck)location.reload()});gate();
+let away=0;addEventListener('popstate',e=>{if(!ck)return;const x=e.state||{t:'today',cid:null,uid:null,f:'all'};Object.assign(S,x);draw();$('v').scrollTop=0});document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(ck&&Date.now()-away>6e5){drop();location.reload()}else inbox()});addEventListener('storage',e=>{if(e.key==KEY&&ck)location.reload()});
+(async()=>{const has=stored();let sk=null;try{sk=sessionStorage.getItem(SK)}catch{}
+ if(has&&sk){try{const k=await crypto.subtle.importKey('raw',d64(sk),'AES-GCM',false,['encrypt','decrypt']),o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(has.i)},k,d64(has.c))));Object.assign(S,o);if(!S.gh)S.gh={o:'',r:'',t:''};salt=d64(has.s);ck=k;$('nav').style.display='';draw(1);inbox();return}catch{drop()}}
+ gate()})();
+setInterval(()=>{if(!document.hidden)inbox()},180000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 }
 </script></body></html>
