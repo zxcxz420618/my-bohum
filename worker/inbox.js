@@ -59,6 +59,23 @@ export default {
       return J({ ok: 1 });
     }
     if (u.pathname === '/sub' && m === 'DELETE') { await env.INBOX.delete('p:' + w); return J({ ok: 1 }); }
+    // 관리자 기록 보관: 비밀번호로 잠긴 채로만 받는다. 여기서는 풀 수 없다
+    if (u.pathname === '/vault' && m === 'GET') {
+      const v = await env.INBOX.get('v:' + w);
+      if (v == null) return J({ e: 'none' }, 404);
+      return new Response(JSON.stringify({ t: +(await env.INBOX.get('vt:' + w)) || 0, b: v }), { headers: { ...CORS, 'content-type': 'application/json' } });
+    }
+    if (u.pathname === '/vault' && m === 'POST') {
+      const b = await req.text();
+      if (b.length > 20e6) return J({ e: 'big' }, 413);
+      let o; try { o = JSON.parse(b); } catch { return J({ e: 'json' }, 400); }
+      if (!o || typeof o.b !== 'string' || !Number.isFinite(o.t) || !Number.isFinite(o.base)) return J({ e: 'bad' }, 400);
+      const cur = +(await env.INBOX.get('vt:' + w)) || 0;
+      if (cur && cur !== o.base && !o.force) return J({ e: 'newer', t: cur }, 409);
+      await env.INBOX.put('v:' + w, o.b);
+      await env.INBOX.put('vt:' + w, String(o.t));
+      return J({ ok: 1, t: o.t });
+    }
     if (u.pathname === '/ping' && m === 'POST') { const st = await ring(env, w); return st >= 200 && st < 300 ? J({ ok: 1 }) : J({ e: 'ring', st }, 502); }
     const id = u.searchParams.get('id') || '';
     if (!/^[\w-]{5,40}$/.test(id)) return J({ e: 'id' }, 400);
