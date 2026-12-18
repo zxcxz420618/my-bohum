@@ -1,6 +1,7 @@
 // 사진 보관함 (Cloudflare Worker)
 // 고객 앱이 잠근 사진을 맡기고, 관리자 앱이 가져간 뒤 지운다. 이곳에서는 사진을 풀 수 없다.
 // 필요한 연결: KV 이름 INBOX
+// Gmail로도 받기(선택): 비밀 값 RESEND_KEY, 변수 MAIL_TO(받을 메일 주소). 둘 다 있을 때만, 관리자 앱에서 켠 경우에만 보낸다
 const ORIGIN = 'https://zxcxz420618.github.io';
 const CORS = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Max-Age': '86400' };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'content-type': 'application/json' } });
@@ -22,6 +23,13 @@ const ring = async (env, w) => {
     return r.status;
   } catch { return 0; }
 };
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ready = env => !!(env.RESEND_KEY && env.MAIL_TO);
+const mailOn = async (env, w) => ready(env) && (await env.INBOX.get('ml:' + w)) === '1';
+const mail = (env, subject, html, attachments) => fetch('https://api.resend.com/emails', {
+  method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_KEY, 'content-type': 'application/json' },
+  body: JSON.stringify({ from: env.MAIL_FROM || '내 보험 <onboarding@resend.dev>', to: [String(env.MAIL_TO).trim()], subject, html, attachments })
+}).then(r => r.status, () => 0);
 const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 export default {
   async fetch(req, env, ctx) {
@@ -41,6 +49,40 @@ export default {
         if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
       }
       return J({ ok: 1 });
+    }
+    // 고객 앱: 이 담당자가 Gmail로도 받는지 (켜져 있을 때만 고객에게 알리고 보낸다)
+    if (u.pathname === '/mail/st' && m === 'GET') {
+      const w = u.searchParams.get('w') || '';
+      if (!/^[a-f0-9]{64}$/.test(w)) return J({ e: 'box' }, 400);
+      return J({ on: await mailOn(env, w) ? 1 : 0 });
+    }
+    // 고객 앱: 서류 사진을 담당자 메일로 보낸다. 이곳에 남기지 않는다
+    if (u.pathname === '/mail' && m === 'POST') {
+      const w = u.searchParams.get('w') || '';
+      if (!/^[a-f0-9]{64}$/.test(w)) return J({ e: 'box' }, 400);
+      if (!(await mailOn(env, w))) return J({ e: 'off' }, 403);
+      const b = await req.text();
+      if (b.length > 20e6) return J({ e: 'big' }, 413);
+      let o; try { o = JSON.parse(b); } catch { return J({ e: 'json' }, 400); }
+      const img = Array.isArray(o?.img) ? o.img : [], docs = Array.isArray(o?.d) ? o.d.slice(0, 20) : [];
+      if (!img.length || img.length > 40) return J({ e: 'img' }, 400);
+      const att = [];
+      for (let i = 0; i < img.length; i++) {
+        const x = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+=*)$/.exec(String(img[i]));
+        if (!x) return J({ e: 'img' }, 400);
+        att.push({ filename: '서류' + String(i + 1).padStart(2, '0') + '.' + (x[1] == 'jpeg' ? 'jpg' : x[1]), content: x[2] });
+      }
+      // 하루에 너무 많이 오지 않게 (보관함 하나당 하루 60통)
+      const day = 'mc:' + w + ':' + new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), cnt = +(await env.INBOX.get(day)) || 0;
+      if (cnt >= 60) return J({ e: 'many' }, 429);
+      await env.INBOX.put(day, String(cnt + 1), { expirationTtl: 60 * 60 * 48 });
+      const n = String(o.n || '').slice(0, 40), k = String(o.k || '').slice(0, 60), at = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16).replace('T', ' ');
+      const html = '<div style="font-family:sans-serif;font-size:15px;line-height:1.6"><p><b>' + esc(n || '고객') + '</b> 님이 서류 사진 ' + att.length + '장을 보냈습니다.</p>'
+        + '<p>청구 종류: ' + esc(k) + '<br>보낸 때: ' + at + ' (한국 시간)</p>'
+        + (docs.length ? '<p>고객이 찍었다고 표시한 서류:<br>' + docs.map(d => '· ' + esc(String(d).slice(0, 80))).join('<br>') + '</p>' : '')
+        + '<p style="color:#666;font-size:13px">같은 사진은 보험 관리자 앱에도 들어 있습니다. 이 메일에는 건강 정보가 들어 있으니 다른 곳으로 전달하지 마세요.</p></div>';
+      const st = await mail(env, '[내 보험] 새 서류 사진 ' + att.length + '장' + (k ? ' (' + k.replace(/[\r\n]/g, ' ') + ')' : ''), html, att);
+      return st >= 200 && st < 300 ? J({ ok: 1 }) : J({ e: 'send', st }, 502);
     }
     const r = u.searchParams.get('r') || '';
     if (r.length < 32) return J({ e: 'key' }, 400);
@@ -75,6 +117,17 @@ export default {
       await env.INBOX.put('v:' + w, o.b);
       await env.INBOX.put('vt:' + w, String(o.t));
       return J({ ok: 1, t: o.t });
+    }
+    // 관리자 앱: Gmail로도 받기 켜기·끄기·확인·시험 메일
+    if (u.pathname === '/mail/on') {
+      if (m === 'GET') return J({ on: await mailOn(env, w) ? 1 : 0, ready: ready(env) ? 1 : 0 });
+      if (m === 'DELETE') { await env.INBOX.delete('ml:' + w); return J({ ok: 1 }); }
+      if (m === 'POST') { if (!ready(env)) return J({ e: 'ready' }, 409); await env.INBOX.put('ml:' + w, '1'); return J({ ok: 1 }); }
+    }
+    if (u.pathname === '/mail/test' && m === 'POST') {
+      if (!ready(env)) return J({ e: 'ready' }, 409);
+      const st = await mail(env, '[내 보험] 시험 메일', '<p style="font-family:sans-serif">보험 관리자 앱에서 보낸 시험 메일입니다. 이 메일이 보이면 고객 서류도 이 메일함으로 옵니다.</p>');
+      return st >= 200 && st < 300 ? J({ ok: 1 }) : J({ e: 'send', st }, 502);
     }
     if (u.pathname === '/ping' && m === 'POST') { const st = await ring(env, w); return st >= 200 && st < 300 ? J({ ok: 1 }) : J({ e: 'ring', st }, 502); }
     const id = u.searchParams.get('id') || '';
