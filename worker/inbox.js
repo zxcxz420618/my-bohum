@@ -80,7 +80,7 @@ export default {
       const html = '<div style="font-family:sans-serif;font-size:15px;line-height:1.6"><p><b>' + esc(n || '고객') + '</b> 님이 서류 사진 ' + att.length + '장을 보냈습니다.</p>'
         + '<p>청구 종류: ' + esc(k) + '<br>보낸 때: ' + at + ' (한국 시간)</p>'
         + (docs.length ? '<p>고객이 찍었다고 표시한 서류:<br>' + docs.map(d => '· ' + esc(String(d).slice(0, 80))).join('<br>') + '</p>' : '')
-        + '<p style="color:#666;font-size:13px">같은 사진은 보험 관리자 앱에도 들어 있습니다. 이 메일에는 건강 정보가 들어 있으니 다른 곳으로 전달하지 마세요.</p></div>';
+        + '<p style="color:#666;font-size:13px">사진은 이 메일에만 있습니다. 보험 관리자 앱에는 알림과 청구 기록만 남습니다. 이 메일에는 건강 정보가 들어 있으니 다른 곳으로 전달하지 마세요.</p></div>';
       const st = await mail(env, '[내 보험] 새 서류 사진 ' + att.length + '장' + (k ? ' (' + k.replace(/[\r\n]/g, ' ') + ')' : ''), html, att);
       return st >= 200 && st < 300 ? J({ ok: 1 }) : J({ e: 'send', st }, 502);
     }
