@@ -4,9 +4,27 @@
 const ORIGIN = 'https://zxcxz420618.github.io';
 const CORS = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Max-Age': '86400' };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'content-type': 'application/json' } });
+const PUSH = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
+const SUBJ = 'https://zxcxz420618.github.io/';
+const b64u = a => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+// 알림은 내용 없이 '울리기'만 한다. 고객 이름이나 사진 내용은 보내지 않는다
+const ring = async (env, w) => {
+  try {
+    const raw = await env.INBOX.get('p:' + w); if (!raw) return 0;
+    const s = JSON.parse(raw), e = new URL(s.e);
+    if (e.protocol !== 'https:' || !PUSH.test(e.hostname)) return 0;
+    const key = await crypto.subtle.importKey('jwk', s.vk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+    const enc = o => b64u(new TextEncoder().encode(JSON.stringify(o)));
+    const un = enc({ typ: 'JWT', alg: 'ES256' }) + '.' + enc({ aud: e.origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: SUBJ });
+    const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(un));
+    const r = await fetch(s.e, { method: 'POST', headers: { TTL: '86400', Urgency: 'high', Authorization: 'vapid t=' + un + '.' + b64u(sig) + ', k=' + s.vp, 'Content-Length': '0' } });
+    if (r.status === 404 || r.status === 410) await env.INBOX.delete('p:' + w);
+    return r.status;
+  } catch { return 0; }
+};
 const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const u = new URL(req.url), m = req.method;
     if (m === 'OPTIONS') return new Response(null, { headers: CORS });
     if (!env.INBOX) return J({ e: 'KV 연결(INBOX)이 없습니다' }, 500);
@@ -17,6 +35,8 @@ export default {
       if (b.length > 20e6) return J({ e: 'big' }, 413);
       const id = Date.now() + '-' + crypto.randomUUID().slice(0, 8);
       await env.INBOX.put('m:' + w + ':' + id, b, { expirationTtl: 60 * 60 * 24 * 30, metadata: { t: Date.now(), s: b.length } });
+      const job = ring(env, w);
+      if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
       return J({ ok: 1 });
     }
     const r = u.searchParams.get('r') || '';
@@ -26,6 +46,17 @@ export default {
       const l = await env.INBOX.list({ prefix: 'm:' + w + ':' });
       return J({ items: l.keys.map(k => ({ id: k.name.split(':')[2], t: k.metadata?.t || 0 })) });
     }
+    if (u.pathname === '/sub' && m === 'POST') {
+      const t = await req.text(); if (t.length > 5000) return J({ e: 'big' }, 413);
+      let o; try { o = JSON.parse(t); } catch { return J({ e: 'json' }, 400); }
+      const ep = String(o?.sub?.endpoint || ''), vk = o?.vk, vp = String(o?.vp || '');
+      let h = ''; try { const x = new URL(ep); h = x.protocol === 'https:' ? x.hostname : ''; } catch {}
+      if (!PUSH.test(h) || !vk || vk.kty !== 'EC' || vk.crv !== 'P-256' || !vk.d || !/^[\w-]{80,90}$/.test(vp)) return J({ e: 'sub' }, 400);
+      await env.INBOX.put('p:' + w, JSON.stringify({ e: ep, vk: { kty: 'EC', crv: 'P-256', d: vk.d, x: vk.x, y: vk.y }, vp }));
+      return J({ ok: 1 });
+    }
+    if (u.pathname === '/sub' && m === 'DELETE') { await env.INBOX.delete('p:' + w); return J({ ok: 1 }); }
+    if (u.pathname === '/ping' && m === 'POST') { const st = await ring(env, w); return st >= 200 && st < 300 ? J({ ok: 1 }) : J({ e: 'ring', st }, 502); }
     const id = u.searchParams.get('id') || '';
     if (!/^[\w-]{5,40}$/.test(id)) return J({ e: 'id' }, 400);
     const key = 'm:' + w + ':' + id;
