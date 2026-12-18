@@ -35,8 +35,11 @@ export default {
       if (b.length > 20e6) return J({ e: 'big' }, 413);
       const id = Date.now() + '-' + crypto.randomUUID().slice(0, 8);
       await env.INBOX.put('m:' + w + ':' + id, b, { expirationTtl: 60 * 60 * 24 * 30, metadata: { t: Date.now(), s: b.length } });
-      const job = ring(env, w);
-      if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
+      // q=1: 고객이 앱을 열었다는 작은 표시. 알림은 울리지 않는다
+      if (u.searchParams.get('q') !== '1') {
+        const job = ring(env, w);
+        if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
+      }
       return J({ ok: 1 });
     }
     const r = u.searchParams.get('r') || '';
